@@ -1086,7 +1086,7 @@ class Parameter(AWSDeclaration):
 
         # Validate the Default parameter value
         default = self.properties.get("Default")
-        if default:
+        if default is not None:
             error_str = (
                 "Parameter default type mismatch: expecting "
                 "type %s got %s with value %r"
