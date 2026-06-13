@@ -1084,9 +1084,11 @@ class Parameter(AWSDeclaration):
             except ValueError:
                 return False
 
-        # Validate the Default parameter value
-        default = self.properties.get("Default")
-        if default:
+        # Validate the Default parameter value. Use key presence rather than
+        # truthiness so that valid falsy defaults (e.g. Number Default=0 or
+        # String Default="") are still validated against the declared Type.
+        if "Default" in self.properties:
+            default = self.properties["Default"]
             error_str = (
                 "Parameter default type mismatch: expecting "
                 "type %s got %s with value %r"

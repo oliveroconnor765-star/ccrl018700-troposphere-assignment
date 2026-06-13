@@ -44,6 +44,32 @@ class TestParameterValidator(unittest.TestCase):
             Default="",
         ).validate()
 
+    def test_valid_falsy_defaults_are_accepted(self):
+        # Falsy defaults that are valid for their declared Type must still
+        # pass validation. Regression: these previously skipped the default
+        # type check entirely because the guard tested truthiness.
+        Parameter("Foo", Type="String", Default="").validate()
+        Parameter("Foo", Type="Number", Default=0).validate()
+        Parameter("Foo", Type="Number", Default=0.0).validate()
+        # A List<Number> default whose elements include a zero is valid too.
+        Parameter("Foo", Type="List<Number>", Default="0,1").validate()
+
+    def test_invalid_falsy_default_string(self):
+        # A falsy, non-string default must be rejected for a String parameter,
+        # exactly as a truthy non-string default (e.g. Default=5) already is.
+        with self.assertRaises(ValueError):
+            Parameter("Foo", Type="String", Default=0).validate()
+
+    def test_invalid_falsy_default_number(self):
+        # An empty string cannot be coerced to a number and must be rejected.
+        with self.assertRaises(ValueError):
+            Parameter("Foo", Type="Number", Default="").validate()
+
+    def test_invalid_falsy_default_list_number(self):
+        # An empty string is not a valid List<Number> and must be rejected.
+        with self.assertRaises(ValueError):
+            Parameter("Foo", Type="List<Number>", Default="").validate()
+
 
 if __name__ == "__main__":
     unittest.main()
